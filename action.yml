@@ -1,4 +1,4 @@
-name: 'Apt-Cache-Action'
+name: smart-apt
 description: Cache Apt Packages
 author: CiroZDP
 branding:
