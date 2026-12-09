@@ -22,12 +22,30 @@ inputs:
     description: Whether to update apt repositories
     required: false
     default: "true"
+  enable-amd64-repos:
+    description: Additional amd64 dpkg repository
+    required: false
+    default: "false"
+  enable-i386-repos:
+    description: Additional i386 dpkg repository
+    required: false
+    default: "false"
 
 runs:
   using: composite
   steps:
+    - name: Enable amd64
+      if: inputs.enable-amd64-repos == 'true'
+      shell: sh
+      run: sudo dpkg --add-architecture amd64
+
+    - name: Enable i386
+      if: inputs.enable-i386-repos == 'true'
+      shell: sh
+      run: sudo dpkg --add-architecture i386
+      
     - name: Update repos
-      if: inputs.update == 'true'
+      if: inputs.update == 'true' && !(inputs.enable-amd64-repos == 'true' || inputs.enable-i386-repos == 'true')
       shell: sh
       run: sudo apt-get update -yq
       
