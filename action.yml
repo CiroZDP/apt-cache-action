@@ -1,9 +1,11 @@
-name: smart-apt
-description: Cache Apt Packages
+name: "Smart APT"
+description: The perfect featureful apt complement for heavy CI/CD
 author: CiroZDP
+
 branding:
-  icon: archive
-  color: orange
+  icon: package
+  color: blue
+
 inputs:
   packages:
     description: List of packages to install and cache
@@ -16,17 +18,31 @@ inputs:
     description: Cache restore key
     required: false
     default: apt-cache
+  update:
+    description: Whether to update apt repositories
+    required: false
+    default: "true"
+
 runs:
   using: composite
   steps:
+    - name: Update repos
+      if: inputs.update == 'true'
+      shell: sh
+      run: sudo apt-get update -yq
+      
     - name: Setup Apt for caching
       shell: bash
       run: |
-        sudo apt-get update -yq
-        aptHash(){ echo "$1-$(apt-cache policy "$1" | grep -oP '(?<=Candidate:\s)(.+)')"; }
-        export -f aptHash
-        hash=$(echo "${{ inputs.packages }}" | xargs -rI {} bash -c 'aptHash {}' | tr '\n' '-' | md5sum | cut -f 1 -d ' ')
-        echo "packagesHash=${hash}" >> $GITHUB_ENV
+        hash=$(
+          for package in ${{ inputs.packages }}; do
+            version=$(apt-cache policy "$package" | awk '/Candidate:/ { print $2 }')
+            echo "${package}-${version}"
+          done | md5sum | cut -d ' ' -f 1
+        )
+    
+        echo "packagesHash=${hash}" >> "$GITHUB_ENV"
+      
     - name: Cache deb files
       uses: actions/cache@v5
       with:
@@ -34,6 +50,7 @@ runs:
         key: ${{ inputs.key }}-${{ env.packagesHash }}
         restore-keys: |
           ${{ inputs.key }}-
+
     - name: Restore deb files from cache
       shell: bash
       run: |
