@@ -45,7 +45,7 @@ runs:
       run: sudo dpkg --add-architecture i386
       
     - name: Update repos
-      if: inputs.update == 'true' && !(inputs.enable-amd64-repos == 'true' || inputs.enable-i386-repos == 'true')
+      if: inputs.update == 'true' || inputs.enable-amd64-repos == 'true' || inputs.enable-i386-repos == 'true'
       shell: sh
       run: sudo apt-get update -yq
       
