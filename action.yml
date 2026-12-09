@@ -1,6 +1,6 @@
 name: 'Apt-Cache-Action'
 description: Cache Apt Packages
-author: Eeems
+author: CiroZDP
 branding:
   icon: archive
   color: orange
